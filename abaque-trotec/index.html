@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abaque laser Trotec Speedy 400</title>
+<meta name="description" content="Réglages de départ de la découpeuse laser Trotec Speedy 400 (80 W) du Makerspace ENPC : gravure, marquage et découpe par matériau et par épaisseur, à entrer dans JobControl.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17202a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan : fiche d'atelier Trotec Speedy 400, même structure que celle de la xTool P3. Couleurs d'opération = couleurs de tracé JobControl (noir, bleu, rouge). Le code couleur des 3 opérations ouvre la page, le sélecteur suit (1 famille, 2 matériau, 3 épaisseur, 4 recopier, 5 ajuster), la référence vient après. */
+:root{--bg:#f2f4f1;--panel:#fff;--ink:#17202a;--muted:#56626c;--line:#d3d8d3;--accent:#0f6e66;--eng:#1c1f24;--sco:#1d4fd8;--cut:#c2281d;--soft:#e8ece8;--ok:#0f6e66;--okbg:#dcefe9;--warn:#8a4b00;--warnbg:#fbe9c6;--stopbg:#fbe1dd;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14181b;--panel:#1c2226;--ink:#e8ecea;--muted:#9eaaac;--line:#313b40;--accent:#56c7b9;--eng:#dfe5e8;--sco:#8fb0ff;--cut:#ff8273;--soft:#232b30;--ok:#56c7b9;--okbg:#17332f;--warn:#f0aa4c;--warnbg:#3a2c12;--stopbg:#3d1d19}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14181b;--panel:#1c2226;--ink:#e8ecea;--muted:#9eaaac;--line:#313b40;--accent:#56c7b9;--eng:#dfe5e8;--sco:#8fb0ff;--cut:#ff8273;--soft:#232b30;--ok:#56c7b9;--okbg:#17332f;--warn:#f0aa4c;--warnbg:#3a2c12;--stopbg:#3d1d19}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+main{max-width:1120px;margin:0 auto;padding:22px 20px 64px;display:flex;flex-direction:column;gap:38px}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05;letter-spacing:.01em;text-transform:uppercase}
+h2{font-size:30px;margin-bottom:14px}
+h2 small{font:500 15px var(--body);color:var(--muted);text-transform:none;letter-spacing:0;margin-left:8px}
+a{color:var(--accent)} p{margin:0}
+.en{font-family:var(--mono);font-weight:600;font-size:.86em;white-space:nowrap}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.conf-T{background:var(--okbg);color:var(--ok)}
+.conf-B{background:var(--soft)!important;color:var(--ink)!important}
+</style>
+</head>
+<body>
+<style>
+.gate{padding:28px 16px 48px;display:grid;justify-items:center}
+.gcard{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-top:10px solid var(--cut);border-radius:8px;padding:24px 22px;display:flex;flex-direction:column;gap:16px}
+.gcard .where{font:600 12.5px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.gcard svg{width:72px;height:72px}
+.gcard h1{font-size:44px}
+.gcard p{color:var(--muted)}
+.gbtns{display:grid;gap:12px}
+.gbtns button{min-height:68px;border-radius:8px;font:700 26px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;padding:12px 16px;border:2.5px solid var(--ink);background:var(--panel)}
+.gbtns button small{display:block;font:500 13.5px var(--body);text-transform:none;letter-spacing:0;margin-top:4px}
+.gbtns .yes{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.gstop{background:var(--stopbg);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.gstop b{font:700 28px/1.05 var(--display);text-transform:uppercase;color:var(--cut)}
+.gstop ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.gcard .fine{font-size:13px}
+.okbar{background:var(--okbg);color:var(--ok);border-radius:6px;padding:10px 14px;font-size:14.5px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.okbar b{font:700 19px var(--display);text-transform:uppercase}
+.okbar button{background:none;border:0;padding:0;text-decoration:underline;font-size:13px;color:inherit}
+</style>
+<div class="gate noprint" id="gate">
+  <div class="gcard">
+    <div class="where">Makerspace ENPC · Découpeuse laser Trotec Speedy 400</div>
+    <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 5l25 9v19c0 16-10 27-25 34C21 60 11 49 11 33V14z" fill="none" stroke="var(--cut)" stroke-width="5" stroke-linejoin="round"/><path d="M36 22v20" stroke="var(--cut)" stroke-width="6" stroke-linecap="round"/><circle cx="36" cy="52" r="3.6" fill="var(--cut)"/></svg>
+    <h1>As-tu prévenu le PC sécurité ?</h1>
+    <p>Le PC sécurité doit être prévenu avant chaque utilisation de la découpeuse laser.</p>
+    <div class="gbtns" id="g-ask">
+      <button type="button" class="yes" id="g-yes">Oui, il est prévenu<small>J'accède aux réglages de la machine</small></button>
+      <button type="button" id="g-no">Non, pas encore</button>
+    </div>
+    <div class="gstop" id="g-stop" hidden>
+      <b>Stop. Préviens-le d'abord.</b>
+      <ol>
+        <li>N'allume pas la machine.</li>
+        <li>Préviens le PC sécurité que tu vas utiliser la découpeuse laser du Makerspace.</li>
+        <li>Reviens sur cet écran et confirme.</li>
+      </ol>
+      <div class="gbtns"><button type="button" class="yes" id="g-done">C'est fait, il est prévenu</button></div>
+      <p style="font-size:14px">Tu ne sais pas comment le joindre ? Demande au responsable du Makerspace ou à un moniteur.</p>
+    </div>
+    <p class="fine">En répondant oui, tu confirmes sur l'honneur que le PC sécurité est prévenu. La question revient à chaque séance.</p>
+  </div>
+</div>
+<main id="app" hidden>
+<div class="okbar noprint" id="okbar"></div>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:22px 32px;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:20px}
+@media (max-width:820px){.top{grid-template-columns:1fr}}
+.top .where{font:600 13px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.top h1{font-size:clamp(40px,6.4vw,64px)}
+.top h1 span{display:block;color:var(--muted);font-size:.55em;margin-top:4px}
+.top .lead{max-width:52ch;color:var(--muted);margin-top:12px}
+.key{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center}
+.key svg{width:118px;height:auto;display:block}
+.key ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.key li{display:grid;grid-template-columns:14px 1fr;gap:9px;align-items:start;font-size:13.5px;line-height:1.3;color:var(--muted)}
+.key li i{width:14px;height:14px;border-radius:3px;margin-top:3px}
+.key li b{display:block;color:var(--ink);font:700 19px/1 var(--display);text-transform:uppercase}
+.key li b span{font:600 12.5px var(--mono);text-transform:none;margin-left:6px}
+.key .cap0{grid-column:1/-1;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.key .hair{grid-column:1/-1;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.key li b span{white-space:nowrap}
+</style>
+<header class="top">
+  <div>
+    <div class="where">Makerspace ENPC · École des Ponts – IP Paris</div>
+    <h1>Abaque laser <span>Trotec Speedy 400 · CO₂ 80 W</span></h1>
+    <p class="lead">Clique ton matériau et ton épaisseur. La page affiche ce qu'il faut entrer dans JobControl, puis te propose l'essai suivant selon ce que tu obtiens.</p>
+  </div>
+  <div class="key" aria-label="Les trois opérations et leur couleur de tracé">
+    <div class="cap0">3 opérations = 3 couleurs dans ton dessin</div>
+    <svg viewBox="0 0 118 150" role="img" aria-label="Une pièce exemple : contour découpé en rouge, ligne marquée en bleu, motif gravé en noir">
+      <rect x="6" y="6" width="106" height="138" rx="14" fill="var(--soft)" stroke="var(--cut)" stroke-width="3"/>
+      <circle cx="59" cy="26" r="7" fill="var(--panel)" stroke="var(--cut)" stroke-width="3"/>
+      <path d="M59 50l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="var(--eng)"/>
+      <path d="M20 124h78" stroke="var(--sco)" stroke-width="2.5"/>
+    </svg>
+    <ul>
+      <li><i style="background:var(--eng)"></i><span><b>Gravure<span>noir · R0 V0 B0</span></b>Surface remplie, balayée ligne par ligne. Ici l'étoile.</span></li>
+      <li><i style="background:var(--sco)"></i><span><b>Marquage<span>bleu · R0 V0 B255</span></b>Trait fin qui ne traverse pas. Ici la ligne du bas.</span></li>
+      <li><i style="background:var(--cut)"></i><span><b>Découpe<span>rouge · R255 V0 B0</span></b>Contour qui traverse. Ici le bord et le trou.</span></li>
+    </ul>
+    <div class="hair">Traits de marquage et de découpe : vecteurs d'épaisseur 0,001 pt (trait le plus fin). Convention Trotec courante : vérifie les couleurs de la base matériaux du poste.</div>
+  </div>
+</header>
+
+<style>
+.pick{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:20px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:6px 12px;align-items:start}
+.step>i{font:700 20px/34px var(--display);font-style:normal;background:var(--ink);color:var(--bg);width:34px;height:34px;border-radius:50%;text-align:center}
+.step .lab{font:700 21px/34px var(--display);text-transform:uppercase;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
+.step .lab span{font:500 13.5px var(--body);color:var(--muted);text-transform:none}
+.step .body{grid-column:2;min-width:0}
+@media (max-width:560px){.step .body{grid-column:1/-1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--soft);border:2px solid transparent;border-radius:8px;padding:8px 13px;font-size:15px;line-height:1.25;text-align:left;display:flex;gap:9px;align-items:center}
+.chip small{display:block;font:500 11.5px var(--mono);color:var(--muted)}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"] small{color:var(--bg);opacity:.75}
+.chip .sw{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(128,128,128,.55)}
+.chip.t{font-family:var(--mono);font-weight:600;align-items:flex-end;padding:8px 12px}
+.chip.t .slab{flex:none;width:22px;background:currentColor;opacity:.55;border-radius:1px}
+.chip.no{border-color:var(--cut);color:var(--cut);background:transparent}
+.chip.no[aria-pressed="true"]{background:var(--cut);color:var(--panel);border-color:var(--cut)}
+.chip.no[aria-pressed="true"] small{color:var(--panel)}
+.sel{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.sel h3{font-size:32px}
+.sel .en{color:var(--muted)}
+.order{font-size:14px;color:var(--muted);margin-bottom:10px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.op{--c:var(--muted);border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.op-E{--c:var(--eng)}.op-S{--c:var(--sco)}.op-C{--c:var(--cut)}
+.op .head{background:var(--c);color:var(--panel);padding:11px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.op h4{font-size:28px}
+.op .head .en{display:block;font-size:13px;opacity:.9}
+.op .head svg{flex:none;width:78px;height:36px}
+.op .in{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1}
+.tabs{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+.tabs div{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--line);border-radius:5px;overflow:hidden;background:var(--panel)}
+.tabs span{font:600 13px var(--mono);text-align:center;padding:6px 4px;color:var(--muted);border-left:1.5px solid var(--line)}
+.tabs span:first-child{border-left:0}
+.tabs span.on{background:var(--c);color:var(--panel)}
+.conf{font:600 12.5px var(--mono);border-radius:4px;padding:6px 9px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.conf small{font:400 12.5px var(--body)}
+.conf-A,.conf-B{background:var(--okbg);color:var(--ok)}
+.conf-C,.conf-D{background:var(--warnbg);color:var(--warn)}
+.fields{display:grid;gap:8px}
+.f{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.f .k{font:600 14px var(--mono)} .f .k small{display:block;font:400 12.5px var(--body);color:var(--muted)}
+.f .v{font:600 24px/1 var(--mono);font-variant-numeric:tabular-nums;background:var(--panel);border:2px solid var(--ink);border-radius:4px;padding:8px 10px;min-width:118px;text-align:right}
+.f .v u{text-decoration:none;font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.f .v.chg{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.f .was{grid-column:1/-1;text-align:right;font:500 12px var(--mono);color:var(--c)}
+.bar{grid-column:1/-1;height:5px;background:var(--line);border-radius:3px;overflow:hidden}.bar b{display:block;height:100%;background:var(--c)}
+.adj{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.adj .q{font:700 17px var(--display);text-transform:uppercase}
+.adj .btns{display:flex;flex-wrap:wrap;gap:6px}
+.adj button{background:var(--panel);border:1.5px solid var(--ink);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:500}
+.adj button:hover{background:var(--soft)}
+.adj button.ok{border-color:var(--ok);color:var(--ok)}
+.adj button.rst{border-style:dashed;border-color:var(--muted);color:var(--muted)}
+.adj .say{font-size:13.5px;border-radius:4px;padding:8px 10px;background:var(--soft)}
+.adj .say.stop{background:var(--stopbg);color:var(--cut);font-weight:500}
+.adj .say.good{background:var(--okbg);color:var(--ok);font-weight:500}
+.meta{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.none{font-size:14px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:12px}
+.banp{border:2px solid var(--cut);background:var(--stopbg);border-radius:6px;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.banp svg{width:64px;height:64px}
+.banp b{display:block;font:700 34px/1 var(--display);text-transform:uppercase;color:var(--cut)}
+.tips{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 18px;font-size:14.5px}
+.tips li{padding-left:16px;position:relative}.tips li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:2px;background:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
+.legend b{font:600 12px var(--mono);border-radius:3px;padding:1px 6px;margin-right:5px}
+.sum,.optabs{display:none}
+@media (max-width:700px){
+  main{padding:14px 14px 56px;gap:30px}
+  h2{font-size:27px} h2 small{display:block;margin:4px 0 0}
+  .pick{padding:14px;gap:14px}
+  .step{grid-template-columns:30px 1fr;gap:6px 10px}
+  .step>i{width:30px;height:30px;line-height:30px;font-size:18px}
+  .step .lab{line-height:30px}
+  .step .body{grid-column:1/-1}
+  .step.closed .lab,.step.closed .body{display:none}
+  .step.closed .sum{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--soft);border:0;border-radius:8px;padding:8px 12px;min-height:46px;font-size:15px;line-height:1.25}
+  .sum b{font-weight:600}.sum small{display:block;font:500 11.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .sum u{font-size:13px;color:var(--accent);white-space:nowrap}
+  #cats{display:grid;grid-template-columns:1fr 1fr}
+  #mats{display:grid;grid-template-columns:1fr}
+  .chip{min-height:50px;padding:8px 12px}
+  .chip.t{min-height:48px;min-width:74px;justify-content:center}
+  .sel h3{font-size:27px}
+  .optabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+  .optabs button{--c:var(--muted);border:2px solid var(--c);color:var(--c);background:var(--panel);border-radius:8px;min-height:52px;padding:6px 4px;font:700 19px/1 var(--display);text-transform:uppercase}
+  .optabs button small{display:block;font:600 11.5px var(--mono);text-transform:none;margin-top:3px}
+  .optabs button[aria-selected="true"]{background:var(--c);color:var(--panel)}
+  .optabs button.off{opacity:.5}
+  .optabs .tE{--c:var(--eng)}.optabs .tS{--c:var(--sco)}.optabs .tC{--c:var(--cut)}
+  .ops{grid-template-columns:1fr}
+  .ops .op{display:none}.ops .op.show{display:flex}
+  .adj button{min-height:44px;padding:8px 14px;font-size:14.5px}
+  .order{font-size:13.5px}
+  .top h1{font-size:44px}
+  .top{gap:14px;padding-bottom:16px}
+  .top .lead{display:none}
+  .key{grid-template-columns:92px 1fr}.key svg{width:92px}
+}
+.proc{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+.proc div{display:grid;grid-template-columns:auto 1fr;border:1.5px solid var(--line);border-radius:5px;overflow:hidden;background:var(--panel)}
+.proc span{font:600 13px var(--mono);padding:6px 10px;color:var(--ink);display:flex;align-items:center;gap:7px}
+.proc span i{width:13px;height:13px;border-radius:2px;background:var(--c);flex:none}
+.proc span.on{background:var(--c);color:var(--panel);justify-content:center}
+.op .head .en{white-space:normal}
+.alts{margin:0;padding-left:15px}.alts li{margin-bottom:2px}
+</style>
+<section id="choisir" aria-labelledby="h-pick">
+  <h2 id="h-pick">Trouve ton réglage <small>5 étapes, de haut en bas</small></h2>
+  <div class="pick">
+    <div class="step" id="step1"><i>1</i><button type="button" class="sum" id="sum1" data-open="1"></button><div class="lab">Famille <span>De quoi est faite ta plaque ?</span></div><div class="body"><div class="chips" id="cats"></div></div></div>
+    <div class="step" id="step2"><i>2</i><button type="button" class="sum" id="sum2" data-open="2"></button><div class="lab">Matériau <span><span class="en">Material</span> · si tu ne sais pas, demande avant d'essayer</span></div><div class="body"><div class="chips" id="mats"></div></div></div>
+    <div class="step" id="step3"><i>3</i><button type="button" class="sum" id="sum3" data-open="3"></button><div class="lab">Épaisseur <span><span class="en">Thickness</span> · mesure au pied à coulisse</span></div><div class="body"><div class="chips" id="thick"></div></div></div>
+    <div class="sel" id="seltitle"></div>
+    <div class="step" id="step4"><i>4</i><div class="lab">Recopie dans JobControl <span>une couleur = un jeu de réglages</span></div>
+      <div class="body">
+        <p class="order">Ordre du travail : la machine grave d'abord, puis marque, puis découpe. Une fois découpée, la pièce peut bouger.</p>
+        <div class="optabs" id="optabs" role="tablist" aria-label="Opération affichée"></div>
+        <div class="ops" id="ops"></div>
+      </div>
+    </div>
+    <div class="step" id="step5"><i>5</i><div class="lab">Teste sur une chute, puis ajuste <span>utilise les boutons « Après ton essai » de chaque carte</span></div>
+      <div class="body"><ul class="tips" id="tips"></ul></div>
+    </div>
+    <div class="legend" id="legend">
+      <span><b class="conf-A">A</b>Contrôlé à l'atelier : ligne vérifiée et datée</span>
+      <span><b class="conf-B">B</b>Fiche de l'atelier, non contrôlée</span>
+      <span><b class="conf-T">T</b>Trotec officiel, lentille 2″ : à ajuster</span>
+      <span><b class="conf-D">D</b>À valider : essai sur chute obligatoire</span>
+    </div>
+  </div>
+</section>
+
+<style>
+.go{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:14px 24px;align-items:center}
+@media (max-width:700px){.go{grid-template-columns:1fr}}
+.go ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 20px}
+.go label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:15px}
+.go input{width:22px;height:22px;flex:none;accent-color:var(--accent);margin:1px 0 0}
+.lamp{font:700 24px/1.05 var(--display);text-transform:uppercase;border-radius:6px;padding:14px 18px;text-align:center;min-width:190px;background:var(--stopbg);color:var(--cut)}
+.lamp.on{background:var(--okbg);color:var(--ok)}
+.lamp small{display:block;font:500 12.5px var(--body);text-transform:none;margin-top:4px}
+</style>
+<section aria-labelledby="h-go" class="noprint">
+  <h2 id="h-go">Avant d'appuyer sur le bouton <small>coche les 5 cases</small></h2>
+  <div class="go">
+    <ul id="checks">
+      <li><label><input type="checkbox" id="c1">Je sais quel est mon matériau. Ni PVC, ni plastique inconnu.</label></li>
+      <li><label><input type="checkbox" id="c2">La plaque est à plat et la mise au point est faite avec l'outil de focale.</label></li>
+      <li><label><input type="checkbox" id="c3">L'extraction de fumées tourne.</label></li>
+      <li><label><input type="checkbox" id="c4">J'ai fait un essai sur une chute du même lot.</label></li>
+      <li><label><input type="checkbox" id="c5">Je reste devant la machine jusqu'à la fin.</label></li>
+    </ul>
+    <div class="lamp" id="lamp" role="status">Pas encore<small>0 case sur 5</small></div>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools input{font:inherit;color:inherit;background:var(--panel);border:2px solid var(--ink);border-radius:4px;padding:9px 12px;min-width:min(100%,300px)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--ink);color:var(--bg);font:700 17px var(--display);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+thead th small{display:block;font:500 11.5px var(--mono);text-transform:none;opacity:.8;letter-spacing:0}
+thead th.cE{background:var(--eng);color:var(--panel)}thead th.cS{background:var(--sco);color:var(--panel)}thead th.cC{background:var(--cut);color:var(--panel)}
+tbody tr.grp td{background:var(--soft);font:700 16px var(--display);text-transform:uppercase;letter-spacing:.04em}
+tbody tr.r{cursor:pointer}tbody tr.r:hover td{background:var(--soft)}
+td.num{font:500 13px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.num b{font-weight:600;font-size:14.5px}
+td.num sup{font:600 10px var(--mono);border-radius:2px;padding:1px 4px;margin-left:6px;vertical-align:2px}
+td.m small{display:block;font:500 11.5px var(--mono);color:var(--muted)}
+td.t{font:600 13px var(--mono);white-space:nowrap}
+td.dash{color:var(--muted)}
+td.ban{color:var(--cut);font-weight:600}
+td.ban span{font-weight:400;color:var(--ink)}
+.cap{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+<section aria-labelledby="h-tab">
+  <h2 id="h-tab">Abaque complet <small>toutes les lignes d'un coup d'œil</small></h2>
+  <div class="tools noprint">
+    <label for="q" class="en">Chercher</label>
+    <input id="q" type="search" placeholder="mdf, plexiglas, 5 mm, carton, pvc…" autocomplete="off">
+    <span class="cap" id="count" style="margin:0"></span>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr>
+        <th>Matériau<small>Material</small></th>
+        <th>Ép.<small>Thickness</small></th>
+        <th class="cE">Gravure<small>noir · Engrave</small></th>
+        <th class="cS">Marquage<small>bleu · Cut</small></th>
+        <th class="cC">Découpe<small>rouge · Cut</small></th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <p class="cap">Lecture d'une case : <b>Power</b> en % · <b>Speed</b> en % · résolution en dpi (gravure) ou fréquence en Hz (marquage, découpe) · passes si plus d'une. La lettre donne la confiance : A contrôlé à l'atelier, B fiche atelier, T Trotec, D à valider. Clique une ligne pour l'ouvrir dans le sélecteur.</p>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.box h3{font-size:24px}
+.fix{display:grid;font-size:14.5px}
+.fix>div{display:grid;grid-template-columns:minmax(120px,36%) 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.fix>div:first-child{border-top:0}.fix b{font-weight:600}
+.mv{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.mv span{font:600 12.5px var(--mono);border:1.5px solid var(--ink);border-radius:4px;padding:2px 7px;white-space:nowrap}
+.rule{font:600 15px var(--mono);background:var(--soft);border-radius:4px;padding:10px 12px}
+</style>
+<section aria-labelledby="h-fix">
+  <h2 id="h-fix">Lire ton essai <small>ce que tu vois, ce que tu changes</small></h2>
+  <div class="two">
+    <div class="box">
+      <h3>Un seul réglage à la fois</h3>
+      <div class="fix">
+        <div><b>La coupe ne traverse pas</b><div><div class="mv"><span>Speed ↓ 10 %</span><span>puis Passes +1</span></div>Vérifie d'abord la mise au point et que la plaque est à plat.</div></div>
+        <div><b>Bords très noirs</b><div><div class="mv"><span>Speed ↑ 10 %</span><span>ou 2 passes rapides</span></div>Sur le bois, reste à 1 000 Hz : c'est la fréquence qui donne le bord le plus clair.</div></div>
+        <div><b>Flammes pendant le travail</b><div><div class="mv"><span>PAUSE</span></div>Mets en pause, réduis le réglage et demande de l'aide. Ne laisse jamais une flamme s'installer.</div></div>
+        <div><b>Gravure trop claire</b><div><div class="mv"><span>Speed ↓ 10 %</span><span>ou Power ↑</span></div>Beaucoup de gravures de la fiche sont déjà à 100 % de puissance : joue sur la vitesse.</div></div>
+        <div><b>Gravure trop creusée, brûlée</b><div><div class="mv"><span>Speed ↑ 10 %</span><span>ou Power ↓</span></div></div></div>
+        <div><b>Bord de plexiglas strié ou mat</b><div><div class="mv"><span>Hz ↑ 5 000 à 20 000</span></div>Une fréquence haute donne un bord plus lisse sur l'acrylique.</div></div>
+        <div><b>Trait de marquage trop fin</b><div><div class="mv"><span>Z-Offset +1 à +2 mm</span></div>Défocaliser élargit et fonce le trait, au prix du détail.</div></div>
+        <div><b>Ça marchait hier, plus aujourd'hui</b><div>Lentille sale, mauvaise lentille montée, mise au point oubliée, plaque gondolée. Préviens le responsable.</div></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>La règle derrière les boutons</h3>
+      <p class="rule">énergie reçue ≈ Power ÷ Speed</p>
+      <p>Aller moins vite dépose plus d'énergie au même endroit. Les boutons « Après ton essai » appliquent cette règle par pas de 10 %, comme le conseille Trotec.</p>
+      <p>Les vitesses de gravure et de découpe ne se comparent pas. En gravure on travaille entre 60 et 100 %. En découpe, 10 % est déjà rapide : la plupart des réglages de cette fiche sont sous 2 %.</p>
+      <h3 style="margin-top:6px">Matériau nouveau : la bande d'essai</h3>
+      <ol style="margin:0;padding-left:20px;font-size:14.5px;display:grid;gap:4px">
+        <li>Dessine 5 petits carrés de 10 mm, chacun d'une couleur différente de la palette Trotec.</li>
+        <li>Dans JobControl, donne à chaque couleur le procédé <span class="en">Cut</span> et la même puissance.</li>
+        <li>Fais varier une seule chose : la vitesse, par pas de 10 % autour de la valeur de l'abaque.</li>
+        <li>Lance sur une chute du même lot. Le bon carré tombe tout seul, avec le bord le plus clair.</li>
+        <li>Note la valeur retenue, la lentille montée et la date sur la fiche de l'atelier.</li>
+      </ol>
+      <p class="cap" style="margin:0">JobControl gère 16 couleurs, donc jusqu'à 16 réglages dans le même travail.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.lex td:first-child{font:600 13px var(--mono);white-space:nowrap}
+.lex td:nth-child(2){font-weight:600;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.facts div{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:var(--bg)}
+.facts b{display:block;font:600 21px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.facts span{font-size:13px;color:var(--muted)}
+.mini td,.mini th{padding:6px 8px;font-size:14px}.mini thead th{background:none;color:var(--muted);font:600 12px var(--mono);text-transform:uppercase}
+</style>
+<section aria-labelledby="h-lex">
+  <h2 id="h-lex">Lexique de JobControl <small>ce que tu lis à l'écran, en clair</small></h2>
+  <div class="scroll">
+    <table class="lex">
+      <thead><tr><th>Dans JobControl<small>English</small></th><th>En français</th><th>À quoi ça sert</th></tr></thead>
+      <tbody>
+        <tr><td>Material</td><td>Matériau</td><td>La base de données matériaux range un jeu de réglages par couleur. Choisis le matériau le plus proche, puis corrige les valeurs.</td></tr>
+        <tr><td>Process</td><td>Procédé</td><td>Ce que la machine fait d'une couleur : <span class="en">Engrave</span>, <span class="en">Cut</span>, <span class="en">Positioning</span> ou <span class="en">Skip</span>.</td></tr>
+        <tr><td style="color:var(--eng)">Engrave</td><td>Gravure</td><td>La tête balaie la surface ligne par ligne, comme une imprimante. Couleur noire.</td></tr>
+        <tr><td style="color:var(--cut)">Cut</td><td>Découpe</td><td>La tête suit le tracé vectoriel. À pleine puissance elle traverse : couleur rouge.</td></tr>
+        <tr><td style="color:var(--sco)">Cut, faible puissance</td><td>Marquage</td><td>Il n'existe pas de procédé « marquage » : c'est un <span class="en">Cut</span> rapide et peu puissant, sur une autre couleur. Ici le bleu.</td></tr>
+        <tr><td>Skip</td><td>Ignorer</td><td>La couleur n'est pas traitée. Pratique pour relancer seulement la découpe.</td></tr>
+        <tr><td>Power (%)</td><td>Puissance</td><td>Part des 80 W utilisée. Plus haut : plus profond, plus foncé.</td></tr>
+        <tr><td>Speed (%)</td><td>Vitesse</td><td>Part de la vitesse maximale. Plus lent : plus d'énergie au même endroit.</td></tr>
+        <tr><td>PPI / Hz</td><td>Fréquence</td><td>Nombre d'impulsions du laser. Bois : 1 000 Hz. Acrylique : 5 000 à 20 000 Hz pour un bord lisse. Plage : 1 000 à 60 000 Hz.</td></tr>
+        <tr><td>Passes</td><td>Passages</td><td>Nombre de fois où le laser repasse. Sur le MDF épais, plusieurs passes rapides brûlent moins qu'une lente.</td></tr>
+        <tr><td>Air Assist</td><td>Assistance d'air</td><td>Souffle sur le point de travail et protège la lentille. Activée par défaut : laisse-la.</td></tr>
+        <tr><td>Z-Offset</td><td>Décalage en Z</td><td>0 : le point focal est sur la surface. Valeur positive : le plateau descend, le trait s'élargit.</td></tr>
+        <tr><td>Resolution (dpi)</td><td>Résolution</td><td>Finesse de la gravure, choisie à l'impression vers JobControl. La fiche de l'atelier grave à 500 dpi.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap">Les libellés exacts peuvent varier selon la version et la langue d'affichage de JobControl.</p>
+</section>
+
+<section aria-labelledby="h-mach">
+  <h2 id="h-mach">La machine <small>ses limites, ses lentilles, sa mise au point</small></h2>
+  <div class="two">
+    <div class="box">
+      <h3>Limites</h3>
+      <div class="facts">
+        <div><b>80 W</b><span>laser CO₂</span></div>
+        <div><b>1016 × 610</b><span>zone de travail, mm</span></div>
+        <div><b>305 mm</b><span>hauteur maxi de la pièce</span></div>
+        <div><b>4,3 m/s</b><span>vitesse maxi annoncée</span></div>
+        <div><b>1 000–60 000</b><span>fréquence, Hz</span></div>
+        <div><b>16</b><span>couleurs, donc 16 réglages</span></div>
+      </div>
+      <p style="font-size:14.5px">Sur la fiche de l'atelier, le MDF se coupe jusqu'à 10 mm en 3 passes et le contreplaqué jusqu'à 12 mm. Au-delà de 8 mm, attends-toi à des bords brûlés et à un trait de coupe d'environ 0,5 mm.</p>
+    </div>
+    <div class="box">
+      <h3>Lentilles et mise au point</h3>
+      <div class="scroll" style="border:0"><table class="mini">
+        <thead><tr><th>Lentille</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td class="t">1,5″</td><td>Gravure précise, découpe sous 4 mm. Les lignes « contrôlées » de la fiche ont été faites avec elle.</td></tr>
+          <tr><td class="t">2″</td><td>Lentille standard. Les valeurs Trotec de cette page sont données pour elle.</td></tr>
+          <tr><td class="t">2,5″</td><td>Découpe de 4 à 8 mm. Faisceau moins concentré.</td></tr>
+        </tbody></table></div>
+      <p style="font-size:14.5px">Un réglage se note toujours avec sa lentille : la même valeur ne donne pas le même résultat d'une lentille à l'autre. Regarde laquelle est montée avant de commencer.</p>
+      <p style="font-size:14.5px"><b>Mise au point :</b> pose la plaque, suspends l'outil de focale sur le rebord de la tête, monte le plateau par petites impulsions. Quand la plaque touche l'outil, il tombe : c'est réglé. Range l'outil.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.src{columns:2 320px;column-gap:28px;font-size:14px;margin:0;padding-left:18px}
+.src li{break-inside:avoid;margin-bottom:6px}
+footer{border-top:3px solid var(--ink);padding-top:14px;font-size:13px;color:var(--muted)}
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#444;--line:#bbb;--soft:#eee;--accent:#0f6e66;--eng:#1c1f24;--sco:#1d4fd8;--cut:#c2281d}
+  body{font-size:11px}main{max-width:none;padding:0;gap:14px}
+  #choisir,.noprint,.cap{display:none}
+  h2{font-size:18px;margin-bottom:6px}.top h1{font-size:30px}
+  .scroll{overflow:visible;border:0}table{font-size:9.5px}th,td{padding:2.5px 5px}thead th{font-size:11px}
+  td.num{font-size:9px}td.num b{font-size:9.5px}tr,.box{break-inside:avoid}
+  thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<section aria-labelledby="h-src">
+  <h2 id="h-src">Sources <small>fiche de l'atelier, complétée en décembre 2026</small></h2>
+  <ul class="src" id="src"></ul>
+  <p class="cap">Les lignes A et B viennent de la fiche de réglages de l'atelier. Quand la fiche donne plusieurs valeurs pour le même cas, la carte affiche la ligne contrôlée la plus récente et range les autres dans « Autres relevés ».</p>
+</section>
+
+<footer>Abaque de départ pour la Trotec Speedy 400 du Makerspace ENPC. Les valeurs ne remplacent ni l'habilitation laser ni un essai sur chute. Autre machine : <a href="../abaque-laser/">abaque de la xTool P3</a>.</footer>
+</main>
+
+<script>
+const SRC={
+ fiche:{n:"Fiche de réglages de l'atelier, Trotec Speedy 400 80 W (relevés de 2018 à 2023)",u:null,s:"Fiche atelier"},
+ tb:{n:"Trotec, Book of Parameters Speedy 400, 80 watt (lentille 2″)",u:"https://www.troteclaser.com/laser-parameter-files/Speedy400-80W-TroLase.pdf",s:"Trotec"},
+ td:{n:"Trotec, What do the laser parameters mean? (Power, Speed, PPI/Hz, Z-Offset)",u:"https://www.troteclaser.com/en/learn-support/helpcenter/laser-parameters-definition",s:"Trotec"},
+ tu:{n:"Trotec, matériaux à ne pas traiter au laser",u:"https://www.troteclaser.com/en/faqs/unsuitable-materials-laser-processing/",s:"Trotec"},
+ tm:{n:"Trotec, liste des matériaux traitables",u:"https://www.troteclaser.com/en-us/faqs/laserable-materials",s:"Trotec"},
+ ts:{n:"Trotec, caractéristiques de la Speedy 400",u:"https://www.troteclaser.com/en-za/laser-machines/laser-engraver/speedy-400-trotecs-fastest-laser-engraver-cutter",s:"Trotec"},
+ ic:{n:"Fablab ICAM Lille, support laser Trotec (couleurs, lentilles, mise au point)",u:"https://fablab-lille.icam.technology/uploads/machine_file/30/PRINT_121_Support-Laser-Trotec-V4.pdf",s:"ICAM Lille"},
+ ya:{n:"YourLAB Andenne, réglages Trotec Speedy 400 (puissance du laser non précisée)",u:"https://yourlabandenne.wordpress.com/2017/09/18/reglages-trotec-speedy-400/",s:"YourLAB Andenne"}
+};
+const REL={A:["Contrôlé à l'atelier","ligne vérifiée et datée"],B:["Fiche de l'atelier","non contrôlée"],T:["Trotec officiel","lentille 2″ : à ajuster"],D:["À valider","essai sur chute obligatoire"]};
+const CATS=[["bois","Bois & panneaux","Wood"],["pap","Papier & carton","Paper & board"],["pla","Plastiques","Plastics"],["tex","Textiles","Fabric"],["gra","Verre & métal","Engrave only"],["no","Interdits","Never"]];
+const o=(p,v,r,x)=>Object.assign({p:String(p),v:String(v),r:r,s:r==="T"?"tb":"fiche"},x||{});
+const FM="Fabmanager, 09/11/2022, lentille 1,5″";
+const NOCUT="Ce matériau ne se découpe pas sur cette machine. Gravure de surface seulement.";
+const NODATA="Pas de valeur sur la fiche pour cette opération. Pars du matériau le plus proche et fais une bande d'essai.";
+
+const mdfE=o(100,60,"A",{dpi:"500",by:FM,n:"Gravure légère : 100 % · 90 %.",alt:["80 % · 100 % : gravure légère","80 % · 60 % : gravure plus profonde"]});
+const mdfS=o(50,2,"A",{hz:"1000",by:FM,alt:["18 % · 2 % : trait plus discret. Un Z-Offset positif élargit le trait."]});
+const cpE=o(100,70,"D",{dpi:"500",n:"Valeur du contreplaqué peuplier, à valider sur cette essence."});
+const cpS=o(10,2,"B",{hz:"1000",n:"Un Z-Offset positif élargit le trait."});
+const peuE=o(100,70,"A",{dpi:"500",by:FM});
+const peuS=o(50,2,"A",{hz:"1000",by:FM});
+const masE=o("50–60",50,"T",{dpi:"500",n:"Gravure noire : 60 à 65 % · 50 % avec un Z-Offset de +6 mm."});
+const papE=o(85,80,"A",{dpi:"500",by:FM,n:"Valeur donnée pour « papier carton », sans précision du type."});
+const cbS=o(10,1,"B",{hz:"2000",n:"À tester avec moins de puissance ou plus de vitesse pour une finition plus propre."});
+const pmE=o(100,90,"A",{dpi:"500",by:FM,alt:["100 % · 60 % : très bien sur PMMA noir","Trotec, PMMA coulé, lentille 2″ : 16 à 18 % · 20 %"]});
+const pmS=o(50,2,"A",{hz:"1000",by:FM});
+const tlE=o(65,80,"T",{dpi:"600",n:"Z-Offset +1 mm. Mode rapide : 100 % · 100 % · 500 dpi."});
+const H=x=>Object.assign({hz:"1000"},x||{});
+
+const M=[
+{id:"mdf",cat:"bois",sw:"#a8855f",fr:"Médium (MDF)",en:"MDF",
+ tips:["Le MDF encrasse vite la lentille : signale toute baisse de coupe.","Sur les fortes épaisseurs, plusieurs passes rapides donnent un meilleur état de surface qu'une passe lente."],
+ rows:[
+  {t:"3 mm",E:mdfE,S:mdfS,C:o(100,"0,6","A",H({by:FM,alt:["50 % · 0,4 % : bon ratio vitesse / puissance (2018)","20 % · 0,15 % : lent, bel état de surface, à valider avec une lentille neuve"]}))},
+  {t:"5 mm",E:mdfE,S:mdfS,C:o(100,"0,65","B",H({n:"À 0,75 %, la pièce reste accrochée à la plaque.",alt:["100 % · 0,45 % : coupe, mais charbonne beaucoup"]}))},
+  {t:"6 mm",E:mdfE,S:mdfS,C:o(50,"0,15","B",H({n:"Meilleur état de surface qu'à 100 % de puissance (2018)."}))},
+  {t:"8 mm",E:mdfE,S:mdfS,C:o(100,"0,3","A",H({pass:"2",by:FM,alt:["100 % · 0,15 % en 1 passe : charbonne beaucoup"]}))},
+  {t:"10 mm",E:mdfE,S:mdfS,C:o(100,"0,5","A",H({pass:"3",by:FM,n:"Ce réglage ne fait pas de flammes.",alt:["100 % · 0,25 % en 1 passe : signalé comme faux sur la fiche"]}))}]},
+{id:"hdf",cat:"bois",sw:"#7a5a3c",fr:"Panneau de fibres dur",en:"Hardboard",
+ rows:[{t:"3 mm",C:o(50,"0,6","B",H())}]},
+{id:"cp",cat:"bois",sw:"#dcb67e",fr:"Contreplaqué (essence non précisée)",en:"Plywood",
+ tips:["Si tu connais l'essence, prends la ligne peuplier ou okoumé : elles sont contrôlées."],
+ rows:[
+  {t:"3 mm",E:cpE,S:cpS,C:o(40,"0,6","B",H({n:"Testé au Carrefour Numérique."}))},
+  {t:"5 mm",E:cpE,S:cpS,C:o(80,"0,9","B",H({n:"On peut encore monter la vitesse ou baisser la puissance."}))},
+  {t:"6 mm",E:cpE,S:cpS,C:o(100,"0,6","B",H())},
+  {t:"8 mm",E:cpE,S:cpS,C:o(100,"0,5","A",H({pass:"2",by:FM,alt:["100 % · 0,3 % en 1 passe"]}))},
+  {t:"10 mm",E:cpE,S:cpS,C:o(100,"0,55","B",H({n:"Bon rapport état de surface / vitesse. Plus rapide que la ligne 8 mm : vérifie sur une chute."}))},
+  {t:"12 mm",E:cpE,S:cpS,C:o(100,"0,2","B",H({n:"Okoumé de grande surface : beaucoup de brûlé. Le trait enlève près de 0,5 mm de matière."}))}]},
+{id:"cp-peuplier",cat:"bois",sw:"#ead8ae",fr:"Contreplaqué peuplier",en:"Poplar plywood",
+ rows:[
+  {t:"3 mm",E:peuE,S:peuS,C:o(100,"1,3","A",H({by:"Go2, 03/01/2023"}))},
+  {t:"5 mm",E:peuE,S:peuS,C:o(100,"0,9","A",H({by:FM,alt:["100 % · 1,1 %"]}))},
+  {t:"10 mm",E:peuE,S:peuS,C:o(100,"0,3","B",H())}]},
+{id:"cp-okoume",cat:"bois",sw:"#c98f6b",fr:"Contreplaqué okoumé",en:"Okoume plywood",
+ rows:[{t:"5 mm",C:o(100,"0,6","A",H({by:"Go2, 07/12/2022"}))}]},
+{id:"massif",cat:"bois",sw:"#99683c",fr:"Bois massif",en:"Solid wood",
+ tips:["Valeurs Trotec pour une lentille 2″ : pars de là et ajuste par pas de 10 %.","Plus le bois est dense, plus la vitesse baisse : le chêne se coupe 4 fois moins vite que l'aulne."],
+ rows:[
+  {t:"Aulne 3 mm",E:masE,C:o(100,"1,8","T",H())},
+  {t:"Aulne 5 mm",E:masE,C:o(100,"1,2","T",H())},
+  {t:"Érable 3 mm",E:masE,C:o(100,"1,4","T",H())},
+  {t:"Cerisier 3 mm",E:masE,C:o(100,"1,2","T",H())},
+  {t:"Noyer 3 mm",E:masE,C:o(100,"0,8","T",H())},
+  {t:"Chêne 3 mm",E:masE,C:o(100,"0,4","T",H())}]},
+{id:"osb",cat:"bois",sw:"#c9a25e",fr:"OSB",en:"OSB",
+ tips:["Risque de flammes : reste devant et fais des pauses si la tête chauffe."],
+ rows:[
+  {t:"9 mm",C:o(100,"0,3","B",H({pass:"2",n:"Quelques endroits restent à finir au cutter. Bien pour des coupes droites.",alt:["100 % · 0,45 % en 3 passes : ne traverse pas partout"]}))},
+  {t:"12 mm",C:o(100,"0,2","B",H())}]},
+{id:"balsa",cat:"bois",sw:"#f0e2c0",fr:"Balsa",en:"Balsa",
+ tips:["Lignes ajoutées au crayon sur la fiche, peu lisibles : à valider."],
+ rows:[
+  {t:"1 mm",S:o(3,1,"D",H({by:"note manuscrite"})),C:o(8,"0,6","D",H({by:"note manuscrite"}))},
+  {t:"3 mm",S:o(4,1,"D",H({by:"note manuscrite"})),C:o(20,"0,6","D",H({by:"note manuscrite",alt:["YourLAB Andenne : 20 % · 1 % (puissance du laser non précisée)"]}))}]},
+{id:"isolant",cat:"bois",sw:"#b79f7d",fr:"Panneau de fibres isolant (mou)",en:"Soft fibreboard",
+ rows:[{t:"10 mm",C:o(50,"0,5","B",H({n:"Une seule passe au réglage : relance la découpe à la main pour une 2e passe."}))}]},
+
+{id:"ondule1",cat:"pap",sw:"#c8a06a",fr:"Carton ondulé simple cannelure",en:"Single-wall corrugated",
+ tips:["Risque de flamme dans les cannelures : reste devant la machine."],
+ rows:[{t:"3 mm",E:papE,C:o(100,2,"A",H({by:"Go2, 07/12/2022"}))}]},
+{id:"ondule2",cat:"pap",sw:"#b98f58",fr:"Carton ondulé double cannelure",en:"Double-wall corrugated",
+ rows:[{t:"3 mm",E:papE,C:o(35,1,"B",H())}]},
+{id:"kraft-gaufre",cat:"pap",sw:"#b58a57",fr:"Carton kraft gaufré",en:"Embossed kraft board",
+ rows:[{t:"2 mm",E:papE,C:o(40,"1,5","B",H({n:"Utilisé sur une maquette de site."}))}]},
+{id:"carton-bois",cat:"pap",sw:"#d8c6a0",fr:"Carton bois",en:"Greyboard (wood pulp)",
+ rows:[
+  {t:"1 mm",E:papE,S:cbS,C:o(30,1,"B",{hz:"2000"})},
+  {t:"2 mm",E:papE,S:cbS,C:o(50,1,"B",H())},
+  {t:"4 mm",E:papE,S:cbS,C:o(70,1,"B",H())},
+  {t:"0,2 mm (?)",C:o(100,"1,5","D",H({n:"Ligne ambiguë sur la fiche : matériau non répété."}))}]},
+{id:"carton-gris",cat:"pap",sw:"#9b9b94",fr:"Carton gris",en:"Chipboard",
+ rows:[{t:"0,5 mm",E:papE,C:o(30,1,"B",{hz:"2000"})}]},
+{id:"kraft",cat:"pap",sw:"#a97c4b",fr:"Carton kraft",en:"Kraft board",
+ rows:[{t:"1 mm",E:papE,C:o(45,1,"B",H())},{t:"3 mm",E:papE,C:o(60,1,"B",H())}]},
+
+{id:"pmma",cat:"pla",sw:"linear-gradient(135deg,#eaf6fb,#bfe3f0)",fr:"Plexiglas (PMMA)",en:"Acrylic (PMMA)",
+ tips:["Bord plus lisse : Trotec conseille 5 000 à 20 000 Hz sur l'acrylique.","Gravure : la valeur de la fiche marche très bien sur PMMA noir, elle n'a pas été testée sur transparent.","Retire le film protecteur avant de graver."],
+ rows:[
+  {t:"3 mm",E:pmE,S:pmS,C:o(100,"0,3","A",H({by:FM,alt:["Trotec, lentille 2″ : 100 % · 0,9 % · 1 000 Hz (rapide)","Trotec, lentille 2″ : 50 % · 0,2 % · 5 000 Hz (bord poli)"]}))},
+  {t:"4 mm",E:pmE,S:pmS,C:o(100,"0,5","B",H({n:"Noté « validé » sur la fiche. Plus rapide que la ligne 3 mm : vérifie sur une chute."}))},
+  {t:"5 mm",E:pmE,S:pmS,C:o(100,"0,2","A",H({by:FM}))},
+  {t:"7 mm",E:pmE,S:pmS,C:o(100,"0,3","D",H({n:"Noté « à valider » sur la fiche."}))}]},
+{id:"bicolore",cat:"pla",sw:"linear-gradient(90deg,#f4f4f4 50%,#222 50%)",fr:"Stratifié bicolore à graver (TroLase)",en:"Engraving laminate",
+ tips:["Valeurs « qualité » de Trotec pour une lentille 2″. Le mode rapide coupe à 95–100 % de puissance."],
+ rows:[
+  {t:"0,8 mm",E:tlE,C:o(25,"1,2","T",H({alt:["Mode rapide : 95 % · 5 %"]}))},
+  {t:"1,6 mm",E:tlE,C:o(60,"1,2","T",H({alt:["Mode rapide : 100 % · 2 %"]}))},
+  {t:"3,2 mm",E:tlE,C:o(75,"0,8","T",H({n:"Z-Offset −1,6 mm.",alt:["Mode rapide : 100 % · 0,8 %"]}))}]},
+{id:"ps",cat:"pla",sw:"#f1f1ee",fr:"Polystyrène (non expansé)",en:"Polystyrene sheet",
+ rows:[{t:"3 mm",C:o(40,"0,3","B",H({n:"Les bords de découpe fondent forcément."}))}]},
+{id:"rhodoid",cat:"pla",sw:"linear-gradient(135deg,#fff,#dfe9ee)",fr:"Feuille de polystyrène, Rhodoïd",en:"Polystyrene film, acetate",
+ rows:[{t:"0,14 mm",C:o(30,"1,5","B",H({n:"Validé, mais l'odeur est forte."}))}]},
+{id:"rowark",cat:"pla",sw:"#d7dbe0",fr:"Rowark",en:"Rowark sheet",
+ rows:[{t:"0,8 mm",C:o(30,"1,1","A",H({by:FM,n:"Pas de déformation.",alt:["30 % · 1 %"]}))}]},
+{id:"pu",cat:"pla",sw:"#e9d9a8",fr:"Mousse polyuréthane",en:"Polyurethane foam",
+ tips:["Fumées toxiques possibles : demande l'accord du responsable avant tout essai."],
+ rows:[{t:"0,6 mm",C:o(33,1,"D",H({n:"Épaisseur telle que notée sur la fiche."}))}]},
+
+{id:"coton",cat:"tex",sw:"#e8e2d2",fr:"Coton (toile épaisse)",en:"Cotton canvas",
+ rows:[{t:"surface",E:o(100,60,"B",{dpi:"500",n:"Testé sur une toile très épaisse."}),noC:"Pas de valeur de découpe sur la fiche."}]},
+{id:"tissu",cat:"tex",sw:"#4b6b9a",fr:"Tissu (tee-shirt)",en:"Fabric (T-shirt)",
+ tips:["Tissu synthétique inconnu : vérifie l'absence de PVC ou de vinyle avant tout essai."],
+ rows:[{t:"surface",E:o(80,100,"A",{dpi:"500",by:"Fabmanager, 19/12/2022, lentille 1,5″",n:"Repasse le tee-shirt avant de graver."}),noC:"Pas de valeur de découpe sur la fiche."}]},
+
+{id:"verre",cat:"gra",sw:"linear-gradient(135deg,#f2fbfd,#c9e7ee)",fr:"Verre",en:"Glass",
+ tips:["Dépoli de surface seulement."],
+ rows:[{t:"surface",E:o(85,100,"A",{dpi:"500",by:FM})}]},
+{id:"metal-spray",cat:"gra",sw:"#8d949b",fr:"Métal avec spray de marquage",en:"Metal with marking spray",
+ tips:["Le spray noircit le métal sous le laser. Sans lui, le CO₂ ne marque pas le métal nu."],
+ rows:[{t:"surface",E:o(40,20,"T",{dpi:"500",n:"Mode rapide : 75 % · 50 %."})}]}
+];
+const NO=[
+ {id:"pvc",fr:"PVC, vinyle, matériaux chlorés",en:"PVC, vinyl, chlorinated",why:"Dégagent du chlorure d'hydrogène : toxique à respirer, corrosif pour la machine. Vaut aussi pour les similis cuir et les adhésifs de composition inconnue."},
+ {id:"neoprene",fr:"Néoprène",en:"Neoprene",why:"Contient du chlore. L'ancienne fiche donnait un réglage (15 % · 1 %), mais Trotec déconseille tout matériau halogéné : pas d'essai sans l'accord du responsable."},
+ {id:"pc",fr:"Polycarbonate épais",en:"Thick polycarbonate",why:"Déconseillé : jaunit, brûle et coupe mal."},
+ {id:"metal",fr:"Métal nu",en:"Bare metal",why:"Le laser CO₂ ne le découpe pas. Marquage possible seulement avec un spray de marquage."},
+ {id:"resines",fr:"Carbone, époxy, résines phénoliques, PTFE",en:"Carbon, epoxy, phenolic resins, PTFE",why:"Déconseillés par Trotec : gaz ou poussières dangereux."},
+ {id:"ignifuge",fr:"Matériau ignifugé",en:"Flame-retardant material",why:"Contient souvent du brome. Demande la composition au fabricant avant tout essai."},
+ {id:"mousse",fr:"Mousse inconnue, polystyrène expansé",en:"Unknown foam, polystyrene foam",why:"Risque de feu. Exclu d'usage dans les ateliers laser."},
+ {id:"inconnu",fr:"Matériau inconnu",en:"Unknown material",why:"Pas d'étiquette, pas de fiche : demande au responsable avant tout essai."}
+];
+
+const OPS={
+ E:{fr:"Gravure",en:"Engrave",col:"Noir",what:"noir · procédé Engrave",more:["Trop clair","Trop foncé"],
+    svg:'<rect x="4" y="14" width="70" height="18" rx="1" fill="currentColor" opacity=".28"/><rect x="18" y="14" width="42" height="6" fill="currentColor" opacity=".95"/><path d="M22 2v11M30 2v11M39 2v11M48 2v11M56 2v11" stroke="currentColor" stroke-width="2"/>'},
+ S:{fr:"Marquage",en:"Cut",col:"Bleu",what:"bleu · procédé Cut",more:["Trait trop léger","Trait trop profond"],
+    svg:'<rect x="4" y="14" width="70" height="18" rx="1" fill="currentColor" opacity=".28"/><path d="M35 14l4 7 4-7z" fill="currentColor" opacity=".95"/><path d="M39 2v12" stroke="currentColor" stroke-width="2"/>'},
+ C:{fr:"Découpe",en:"Cut",col:"Rouge",what:"rouge · procédé Cut",more:["Ça ne traverse pas","Bords trop brûlés"],
+    svg:'<rect x="4" y="14" width="70" height="18" rx="1" fill="currentColor" opacity=".28"/><rect x="37" y="14" width="4" height="18" fill="currentColor" opacity=".95"/><path d="M39 2v32" stroke="currentColor" stroke-width="2"/>'}
+};
+const $=id=>document.getElementById(id);
+const mid=s=>{const a=String(s).replace(/,/g,".").match(/[0-9]+(\.[0-9]+)?/g);if(!a)return null;const n=a.map(Number);return n.length>1?(n[0]+n[1])/2:n[0];};
+const isRange=s=>/–/.test(String(s));
+const fr=n=>String(n).replace(".",",");
+const fv=x=>fr(x<1?Number(x.toFixed(2)):(x<10?Math.round(x*10)/10:Math.round(x)));
+let st={cat:"bois",mat:"mdf",row:0,adj:{E:0,S:0,C:0},ok:{},open:1,op:"C"};
+const phone=()=>window.matchMedia&&window.matchMedia("(max-width:700px)").matches;
+
+/* Essai suivant, par pas de 10 % (conseil Trotec). n > 0 = plus d'énergie, n < 0 = moins.
+   Découpe : Speed d'abord (3 pas), puis Power si elle n'est pas à 100 %, sinon une passe de plus.
+   Gravure : Power si elle n'est pas à 100 %, sinon Speed. Marquage : Power. */
+function next(k,op,n){
+  const b={p:mid(op.p),v:mid(op.v),pass:Number(op.pass||1)};let p=b.p,v=b.v,pass=b.pass,msg="";
+  const up=x=>x+Math.max(1,Math.round(x*0.1)), down=x=>x-Math.max(1,Math.round(x*0.1));
+  if(k==="C"){
+    if(n>0){const sp=Math.min(n,3);v=v*Math.pow(0.9,sp);
+      for(let i=0;i<n-sp;i++){if(p<100)p=Math.min(100,p+10);else if(pass===b.pass)pass++;else msg="Tu es au bout de ce réglage. N'insiste pas : appelle le responsable. Causes possibles : lentille sale, mise au point, plaque trop épaisse.";}}
+    if(n<0)v=v*Math.pow(1.1,-n);
+  }else if(k==="S"){
+    for(let i=0;i<Math.abs(n);i++){p=n>0?up(p):down(p);}
+    if(p>100){p=100;msg="Puissance au maximum : baisse Speed de 10 %.";}
+    if(p<1){p=1;msg="Puissance au minimum : monte Speed de 10 %.";}
+  }else{
+    for(let i=0;i<Math.abs(n);i++){
+      if(n>0){if(p<100)p=Math.min(100,up(p));else v=v*0.9;}
+      else{if(v<100)v=Math.min(100,v*1.1);else p=Math.max(1,down(p));}
+    }
+  }
+  return {p:Math.round(p),v:fv(v),pass:pass,bp:b.p,bv:b.v,bpass:b.pass,msg:msg};
+}
+function field(en,frl,val,unit,bar,was){
+  return '<div class="f"><div class="k">'+en+'<small>'+frl+'</small></div><div class="v'+(was?' chg':'')+'">'+val+(unit?'<u>'+unit+'</u>':'')+'</div>'+(was?'<div class="was">valeur de l\'abaque : '+was+'</div>':'')+(bar!=null?'<div class="bar"><b style="width:'+Math.min(100,bar)+'%"></b></div>':'')+'</div>';
+}
+function srcLine(op){
+  const s=SRC[op.s];let t=s.u?'<a href="'+s.u+'" target="_blank" rel="noopener">'+s.s+'</a>':s.s;
+  if(op.by)t+=' · contrôlé : '+op.by;
+  return t;
+}
+function card(k,op,row,mat){
+  const K=OPS[k];
+  let h='<article class="op op-'+k+(k===st.op?' show':'')+'"><div class="head"><div><h4>'+K.fr+'</h4><span class="en">'+K.what+'</span></div><svg viewBox="0 0 78 36" aria-hidden="true">'+K.svg+'</svg></div><div class="in">';
+  if(!op){
+    const why=k==="C"?(row.noC||(mat.cat==="gra"?NOCUT:NODATA)):NODATA;
+    return h+'<p class="none">'+why+'</p></div></article>';
+  }
+  const n=st.adj[k], x=next(k,op,n), moved=n!==0;
+  const pv=moved?fr(x.p):op.p, vv=moved?x.v:op.v, ps=moved?String(x.pass):(op.pass||"1");
+  h+='<div class="proc">Dans JobControl, sur la couleur :<div aria-hidden="true"><span><i></i>'+K.col+'</span><span class="on">Process : '+K.en+'</span></div></div>';
+  h+='<div class="conf conf-'+op.r+'">'+op.r+' · '+REL[op.r][0]+'<small>'+REL[op.r][1]+'</small></div>';
+  h+='<div class="fields">'+field("Power","Puissance",pv,"%",moved?x.p:mid(op.p),moved&&String(x.p)!==op.p?op.p+" %":"")
+    +field("Speed","Vitesse",vv,"%",null,moved&&vv!==op.v?op.v+" %":"");
+  if(k==="E") h+=field("Resolution","Résolution, à l'impression",op.dpi||"500","dpi");
+  else h+=field("PPI / Hz","Fréquence",op.hz||"1000","Hz");
+  h+=field("Passes","Passages",ps,"",null,moved&&ps!==(op.pass||"1")?(op.pass||"1"):"")+'</div>';
+  h+='<div class="adj"><div class="q">Après ton essai'+(moved?' · essai n° '+(Math.abs(n)+1):'')+'</div><div class="btns">'
+    +'<button type="button" class="ok" data-k="'+k+'" data-d="0">C\'est bon</button>'
+    +'<button type="button" data-k="'+k+'" data-d="1">'+K.more[0]+'</button>'
+    +'<button type="button" data-k="'+k+'" data-d="-1">'+K.more[1]+'</button>'
+    +(moved?'<button type="button" class="rst" data-k="'+k+'" data-d="r">Revenir à l\'abaque</button>':'')+'</div>';
+  if(st.ok[k]) h+='<p class="say good">Note-le sur la fiche de l\'atelier : '+mat.fr+' '+row.t+', '+K.fr+', Power '+pv+' %, Speed '+vv+' %, '+ps+' passe'+(ps==="1"?'':'s')+', avec la lentille montée et la date.</p>';
+  else if(x.msg) h+='<p class="say stop">'+x.msg+'</p>';
+  else if(moved) h+='<p class="say">Refais un essai sur la chute avec les valeurs encadrées, puis reclique selon le résultat.</p>';
+  else if(isRange(op.p)||isRange(op.v)) h+='<p class="say">Fourchette : commence au milieu. Les boutons partent de là.</p>';
+  h+='</div><div class="meta">';
+  if(op.n) h+='<span>'+op.n+'</span>';
+  if(op.alt) h+='<span>Autres relevés :</span><ul class="alts">'+op.alt.map(a=>'<li>'+a+'</li>').join("")+'</ul>';
+  h+='<span>Source : '+srcLine(op)+'</span>';
+  return h+'</div></div></article>';
+}
+function chip(label,sub,on,cls,fn,pre){
+  const b=document.createElement("button");b.type="button";b.className="chip"+(cls?" "+cls:"");b.setAttribute("aria-pressed",on?"true":"false");
+  b.innerHTML=(pre||"")+'<span>'+label+(sub?'<small>'+sub+'</small>':'')+'</span>';b.addEventListener("click",fn);return b;
+}
+function slab(t){const n=mid(t);const hgt=/mm/.test(t)&&n?Math.max(3,Math.min(22,Math.round(n*1.3+2))):3;return '<i class="slab" style="height:'+hgt+'px"></i>';}
+function pick(cat,mat,row,open){st.cat=cat;st.mat=mat;st.row=row||0;st.adj={E:0,S:0,C:0};st.ok={};st.open=open||0;render();
+  if(!st.open&&phone()){const t=$("seltitle");if(t.scrollIntoView)t.scrollIntoView({behavior:"smooth",block:"start"});}}
+function sum(id,label,val){$(id).innerHTML='<span><small>'+label+'</small><b>'+val+'</b></span><u>Changer</u>';}
+function render(){
+  const cats=$("cats"),mats=$("mats"),th=$("thick");cats.textContent="";mats.textContent="";th.textContent="";
+  CATS.forEach(c=>cats.appendChild(chip(c[1],c[2],c[0]===st.cat,c[0]==="no"?"no":"",()=>pick(c[0],c[0]==="no"?NO[0].id:M.find(m=>m.cat===c[0]).id,0,2))));
+  const banned=st.cat==="no";
+  ["step3","step4","step5","legend"].forEach(id=>{$(id).hidden=banned;});
+  [1,2,3].forEach(n=>{$("step"+n).className="step"+(st.open===n?"":" closed");});
+  sum("sum1","Famille",CATS.find(c=>c[0]===st.cat)[1]);
+  if(banned){
+    NO.forEach(x=>mats.appendChild(chip(x.fr,x.en,x.id===st.mat,"no",()=>pick("no",x.id))));
+    const x=NO.find(y=>y.id===st.mat)||NO[0];
+    sum("sum2","Matériau",x.fr);
+    $("seltitle").innerHTML='<div class="banp" style="flex:1"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--cut)" stroke-width="7"/><path d="M14 14l36 36" stroke="var(--cut)" stroke-width="7"/></svg><div><b>'+x.fr+' : interdit</b><span class="en">'+x.en+'</span><p style="margin-top:6px">'+x.why+'</p></div></div>';
+    return;
+  }
+  M.filter(m=>m.cat===st.cat).forEach(m=>mats.appendChild(chip(m.fr,m.en,m.id===st.mat,"",()=>pick(m.cat,m.id,0,m.rows.length>1?3:0),'<i class="sw" style="background:'+m.sw+'"></i>')));
+  const mat=M.find(m=>m.id===st.mat);
+  mat.rows.forEach((r,i)=>th.appendChild(chip(r.t,"",i===st.row,"t",()=>pick(mat.cat,mat.id,i),slab(r.t))));
+  const row=mat.rows[st.row];
+  sum("sum2","Matériau",mat.fr);sum("sum3","Épaisseur",row.t);
+  if(!row[st.op])st.op=row.C?"C":(row.E?"E":"S");
+  $("optabs").innerHTML=["E","S","C"].map(k=>'<button type="button" role="tab" class="t'+k+(row[k]?'':' off')+'" aria-selected="'+(k===st.op)+'" data-op="'+k+'">'+OPS[k].fr+'<small>'+OPS[k].col.toLowerCase()+'</small></button>').join("");
+  $("seltitle").innerHTML='<h3>'+mat.fr+' · '+row.t+'</h3><span class="en">'+mat.en+'</span>';
+  $("ops").innerHTML=card("E",row.E,row,mat)+card("S",row.S,row,mat)+card("C",row.C,row,mat);
+  const tips=(mat.tips||[]).concat(["Change un seul réglage entre deux essais, sinon tu ne sais pas lequel a agi."]);
+  $("tips").innerHTML=tips.map(t=>'<li>'+t+'</li>').join("");
+}
+$("ops").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k,d=b.dataset.d;
+  if(d==="0"){st.ok[k]=true;}
+  else{st.ok[k]=false;if(d==="r")st.adj[k]=0;else st.adj[k]=Math.max(-6,Math.min(6,st.adj[k]+Number(d)));}
+  render();
+});
+function cell(op,k){
+  if(!op) return '<td class="num dash">–</td>';
+  let s='<b>'+op.p+'</b> % · <b>'+op.v+'</b> %';
+  s+=k==="E"?' · '+(op.dpi||"500")+' dpi':' · '+(op.hz||"1000")+' Hz';
+  if(op.pass&&op.pass!=="1") s+=' · <b>'+op.pass+'×</b>';
+  return '<td class="num">'+s+'<sup class="conf-'+op.r+'">'+op.r+'</sup></td>';
+}
+function table(){
+  let h="";
+  CATS.forEach(c=>{
+    h+='<tr class="grp" data-cat="'+c[0]+'"><td colspan="5">'+c[1]+' · '+c[2]+'</td></tr>';
+    if(c[0]==="no"){NO.forEach(x=>{h+='<tr class="r" tabindex="0" data-cat="no" data-m="'+x.id+'" data-i="0" data-q="'+(x.fr+" "+x.en+" interdit never").toLowerCase()+'"><td class="m">'+x.fr+'<small>'+x.en+'</small></td><td class="t">–</td><td class="ban" colspan="3">INTERDIT <span>· '+x.why+'</span></td></tr>';});return;}
+    M.filter(m=>m.cat===c[0]).forEach(m=>m.rows.forEach((r,i)=>{
+      h+='<tr class="r" tabindex="0" data-cat="'+c[0]+'" data-m="'+m.id+'" data-i="'+i+'" data-q="'+(m.fr+" "+m.en+" "+r.t+" "+c[1]+" "+c[2]).toLowerCase()+'"><td class="m">'+m.fr+'<small>'+m.en+'</small></td><td class="t">'+r.t+'</td>'+cell(r.E,"E")+cell(r.S,"S")+cell(r.C,"C")+'</tr>';
+    }));
+  });
+  $("tb").innerHTML=h;
+  const go=tr=>{pick(tr.dataset.cat,tr.dataset.m,+tr.dataset.i);$("choisir").scrollIntoView({behavior:"smooth",block:"start"});};
+  $("tb").addEventListener("click",e=>{const tr=e.target.closest("tr.r");if(tr)go(tr);});
+  $("tb").addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest("tr.r");if(tr)go(tr);}});
+}
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function filter(){
+  const q=norm($("q").value.trim());let n=0;const seen={};
+  document.querySelectorAll("#tb tr.r").forEach(tr=>{const ok=!q||norm(tr.dataset.q).includes(q);tr.hidden=!ok;if(ok){n++;seen[tr.dataset.cat]=1;}});
+  document.querySelectorAll("#tb tr.grp").forEach(tr=>{tr.hidden=!seen[tr.dataset.cat];});
+  $("count").textContent=n+" ligne"+(n>1?"s":"");
+}
+function lamp(){
+  const all=[...document.querySelectorAll("#checks input")],n=all.filter(c=>c.checked).length,L=$("lamp");
+  L.className="lamp"+(n===all.length?" on":"");
+  L.innerHTML=(n===all.length?"Tu peux lancer":"Pas encore")+'<small>'+n+' case'+(n>1?'s':'')+' sur '+all.length+'</small>';
+}
+function sources(){
+  $("src").innerHTML=Object.keys(SRC).map(k=>'<li>'+(SRC[k].u?'<a href="'+SRC[k].u+'" target="_blank" rel="noopener">'+SRC[k].n+'</a>':SRC[k].n)+'</li>').join("");
+}
+$("optabs").addEventListener("click",e=>{const b=e.target.closest("button[data-op]");if(!b)return;st.op=b.dataset.op;render();});
+["sum1","sum2","sum3"].forEach(id=>$(id).addEventListener("click",()=>{st.open=Number($(id).dataset.open);render();}));
+
+/* Porte d'entrée : confirmation que le PC sécurité est prévenu. Mémorisée 2 h sur ce téléphone, puis redemandée. */
+const GK="trotec-pc-securite",GTTL=2*3600*1000;
+function gateOpen(ts){
+  $("gate").hidden=true;$("app").hidden=false;
+  const d=new Date(ts),two=n=>String(n).padStart(2,"0");
+  $("okbar").innerHTML='<span><b>PC sécurité prévenu</b> · confirmé à '+two(d.getHours())+' h '+two(d.getMinutes())+'</span><button type="button" id="g-reset">Ce n\'est plus vrai</button>';
+}
+function gateYes(){const t=Date.now();try{localStorage.setItem(GK,String(t));}catch(e){}gateOpen(t);window.scrollTo(0,0);}
+function gateShut(){try{localStorage.removeItem(GK);}catch(e){}$("app").hidden=true;$("gate").hidden=false;$("g-ask").hidden=false;$("g-stop").hidden=true;window.scrollTo(0,0);}
+$("g-yes").addEventListener("click",gateYes);
+$("g-done").addEventListener("click",gateYes);
+$("g-no").addEventListener("click",()=>{$("g-ask").hidden=true;$("g-stop").hidden=false;});
+$("okbar").addEventListener("click",e=>{if(e.target.closest("#g-reset"))gateShut();});
+let t0=0;try{t0=Number(localStorage.getItem(GK))||0;}catch(e){}
+if(t0&&Date.now()-t0<GTTL)gateOpen(t0);
+
+render();table();filter();sources();lamp();
+$("q").addEventListener("input",filter);
+$("checks").addEventListener("change",lamp);
+</script>
+</body>
+</html>
